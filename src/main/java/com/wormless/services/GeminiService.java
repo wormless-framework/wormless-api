@@ -1,4 +1,7 @@
-package com.wormless.integrations.gemini;
+package com.wormless.services;
+
+import com.wormless.dto.request.GeminiRequest;
+import com.wormless.dto.response.GeminiResponse;
 
 import feign.FeignException;
 import org.slf4j.Logger;

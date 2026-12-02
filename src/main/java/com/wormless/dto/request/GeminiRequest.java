@@ -1,4 +1,4 @@
-package com.wormless.integrations.gemini;
+package com.wormless.dto.request;
 
 import java.util.List;
 
