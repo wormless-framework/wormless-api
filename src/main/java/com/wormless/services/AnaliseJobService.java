@@ -58,6 +58,16 @@ public class AnaliseJobService {
         return analiseJobRepository.save(job);
     }
 
+    /** Análise concluída com veredito de bloqueio. */
+    public AnaliseJob rejeitar(Long id) {
+        AnaliseJob job = buscarPorId(id);
+
+        job.setStatus(StatusJob.REJEITADO);
+        job.setDataFim(LocalDateTime.now());
+
+        return analiseJobRepository.save(job);
+    }
+
     public AnaliseJob marcarErro(Long id) {
         AnaliseJob job = buscarPorId(id);
 

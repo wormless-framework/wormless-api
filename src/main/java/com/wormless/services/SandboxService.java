@@ -4,6 +4,10 @@ import com.wormless.analise.ContextoAnalise;
 import com.wormless.analise.MotorAnaliseSeguranca;
 import com.wormless.analise.ResultadoAnalise;
 import com.wormless.analise.TipoArquivo;
+import com.wormless.analise.veredito.EstrategiaVeredito;
+import com.wormless.analise.veredito.Veredito;
+import com.wormless.analise.veredito.VereditoCI;
+import com.wormless.analise.veredito.VereditoSOC;
 import com.wormless.dto.request.ArquivoUploadDTO;
 import com.wormless.dto.response.AchadoDTO;
 import com.wormless.dto.response.AnaliseJobResponseDTO;
@@ -48,6 +52,11 @@ public class SandboxService {
     private final RelatorioAmeacaService relatorioAmeacaService;
     private final PipelineCICDRepository pipelineCICDRepository;
     private final AnaliseJobRepository analiseJobRepository;
+
+    // Hook 2: o upload manual é triado por um analista; o deep-scan de
+    // repositório serve de portão de CI e pode bloquear.
+    private final VereditoSOC vereditoSOC;
+    private final VereditoCI vereditoCI;
 
     @Transactional
     public AnaliseJobResponseDTO iniciarAnalise(
@@ -107,7 +116,7 @@ public class SandboxService {
             );
 
             relatorioAmeacaService.salvar(relatorio);
-            analiseJobService.concluir(jobSalvo.getId());
+            finalizar(jobSalvo, resultado);
 
             return consultarResultado(jobSalvo.getId());
 
@@ -265,7 +274,7 @@ public class SandboxService {
             );
             relatorioAmeacaService.salvar(relatorio);
 
-            analiseJobService.concluir(jobSalvo.getId());
+            finalizar(jobSalvo, resultado);
 
             return consultarResultado(jobSalvo.getId());
 
@@ -288,6 +297,26 @@ public class SandboxService {
         }
     }
 
+    /**
+     * Estratégia de veredito do job. Jobs vinculados a um pipeline vieram do
+     * deep-scan de repositório; os demais, do upload manual.
+     */
+    private EstrategiaVeredito estrategiaPara(AnaliseJob job) {
+        return job.getPipelineCICD() != null ? vereditoCI : vereditoSOC;
+    }
+
+    /** Encerra o job conforme o veredito: bloqueio rejeita, o resto conclui. */
+    private void finalizar(AnaliseJob job, ResultadoAnalise resultado) {
+
+        Veredito veredito = estrategiaPara(job).decidir(resultado.achados());
+
+        if (veredito.bloqueado()) {
+            analiseJobService.rejeitar(job.getId());
+        } else {
+            analiseJobService.concluir(job.getId());
+        }
+    }
+
     private AnaliseJobResponseDTO criarResponse(
             AnaliseJob job) {
 
@@ -295,6 +324,15 @@ public class SandboxService {
 
         ResultadoAnalise resultado =
                 ResultadoAnalise.deResultadoBruto(job.getResultadoBruto());
+
+        // Só há veredito para análises encerradas; antes disso a lista vazia
+        // de achados seria lida, erroneamente, como "aprovado".
+        boolean encerrada = job.getStatus() == StatusJob.CONCLUIDO
+                || job.getStatus() == StatusJob.REJEITADO;
+
+        Veredito veredito = encerrada
+                ? estrategiaPara(job).decidir(resultado.achados())
+                : null;
 
         List<AchadoDTO> achados = resultado.achados().stream()
                 .map(achado -> new AchadoDTO(
@@ -326,7 +364,7 @@ public class SandboxService {
                 break;
 
             case REJEITADO:
-                resumo = "A análise foi rejeitada.";
+                resumo = "Análise concluída: arquivo bloqueado pelo veredito.";
                 break;
 
             default:
@@ -336,8 +374,10 @@ public class SandboxService {
         return new AnaliseJobResponseDTO(
                 job.getId(),
                 job.getStatus().name(),
-                resultado.ameacaDetectada(),
+                veredito != null && veredito.ameacaDetectada(),
                 resultado.severidadeGeral(),
+                veredito == null ? null : veredito.decisao().name(),
+                veredito == null ? null : veredito.justificativa(),
                 resumo,
                 resultado.descricoes(),
                 achados,
