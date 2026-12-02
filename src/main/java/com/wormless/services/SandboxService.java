@@ -53,8 +53,6 @@ public class SandboxService {
     private final PipelineCICDRepository pipelineCICDRepository;
     private final AnaliseJobRepository analiseJobRepository;
 
-    // Hook 2: o upload manual é triado por um analista; o deep-scan de
-    // repositório serve de portão de CI e pode bloquear.
     private final VereditoSOC vereditoSOC;
     private final VereditoCI vereditoCI;
 
@@ -211,7 +209,7 @@ public class SandboxService {
         java.nio.file.Path diretorioTemp = null;
         try {
             diretorioTemp = java.nio.file.Files.createTempDirectory("wormless-deepscan-");
-            
+
             org.eclipse.jgit.api.Git.cloneRepository()
                     .setURI(repoUrl)
                     .setDirectory(diretorioTemp.toFile())
@@ -251,7 +249,7 @@ public class SandboxService {
             AnaliseJob jobSalvo = analiseJobService.salvar(job);
 
             analiseJobService.iniciar(jobSalvo.getId());
-            
+
             // Lê os bytes do ficheiro físico clonado e cria o contexto
             byte[] bytes = java.nio.file.Files.readAllBytes(arquivoFisico);
             ContextoAnalise contexto = ContextoAnalise.de(
@@ -262,14 +260,14 @@ public class SandboxService {
 
             // Executa a mesma esteira de testes estáticos do upload
             ResultadoAnalise resultado = motorAnaliseSeguranca.analisar(contexto);
-            
+
             // Guarda os achados estruturados (TSV) no job
             jobSalvo.setResultadoBruto(resultado.paraResultadoBruto());
             analiseJobService.salvar(jobSalvo);
 
             // Envia os achados formatados para a IA redigir o relatório forense
             RelatorioAmeaca relatorio = analiseIAService.analisar(
-                    textoParaIA(resultado), 
+                    textoParaIA(resultado),
                     jobSalvo
             );
             relatorioAmeacaService.salvar(relatorio);
@@ -297,15 +295,10 @@ public class SandboxService {
         }
     }
 
-    /**
-     * Estratégia de veredito do job. Jobs vinculados a um pipeline vieram do
-     * deep-scan de repositório; os demais, do upload manual.
-     */
     private EstrategiaVeredito estrategiaPara(AnaliseJob job) {
         return job.getPipelineCICD() != null ? vereditoCI : vereditoSOC;
     }
 
-    /** Encerra o job conforme o veredito: bloqueio rejeita, o resto conclui. */
     private void finalizar(AnaliseJob job, ResultadoAnalise resultado) {
 
         Veredito veredito = estrategiaPara(job).decidir(resultado.achados());
@@ -325,8 +318,6 @@ public class SandboxService {
         ResultadoAnalise resultado =
                 ResultadoAnalise.deResultadoBruto(job.getResultadoBruto());
 
-        // Só há veredito para análises encerradas; antes disso a lista vazia
-        // de achados seria lida, erroneamente, como "aprovado".
         boolean encerrada = job.getStatus() == StatusJob.CONCLUIDO
                 || job.getStatus() == StatusJob.REJEITADO;
 
