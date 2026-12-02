@@ -31,16 +31,6 @@ public record ResultadoAnalise(List<Achado> achados) {
         return new ResultadoAnalise(List.of());
     }
 
-    /**
-     * Considera-se ameaça a partir de severidade média. Achados de severidade
-     * baixa são observações de contexto e não devem, sozinhos, sinalizar um
-     * arquivo como malicioso.
-     */
-    public boolean ameacaDetectada() {
-        return severidadeGeral().ordinal() >= Severidade.MEDIA.ordinal();
-    }
-
-    /** Maior severidade encontrada, agravada pelo acúmulo de achados graves. */
     public Severidade severidadeGeral() {
 
         if (achados.isEmpty()) {

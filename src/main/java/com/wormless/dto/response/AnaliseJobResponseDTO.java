@@ -22,6 +22,11 @@ public class AnaliseJobResponseDTO {
 
     private Severidade severidade;
 
+    /** {@code APROVADO}, {@code REVISAR} ou {@code BLOQUEADO}. */
+    private String veredito;
+
+    private String justificativaVeredito;
+
     private String resumo;
 
     private List<String> testes;
