@@ -1,13 +1,13 @@
 package com.wormless.services;
 
-import com.wormless.analise.ContextoAnalise;
-import com.wormless.analise.MotorAnaliseSeguranca;
-import com.wormless.analise.ResultadoAnalise;
-import com.wormless.analise.TipoArquivo;
-import com.wormless.analise.veredito.EstrategiaVeredito;
-import com.wormless.analise.veredito.Veredito;
-import com.wormless.analise.veredito.VereditoCI;
-import com.wormless.analise.veredito.VereditoSOC;
+import com.wormless.services.analise.ContextoAnalise;
+import com.wormless.services.analise.MotorAnaliseSeguranca;
+import com.wormless.services.analise.ResultadoAnalise;
+import com.wormless.services.analise.TipoArquivo;
+import com.wormless.services.analise.veredito.EstrategiaVeredito;
+import com.wormless.services.analise.veredito.Veredito;
+import com.wormless.services.analise.veredito.VereditoCI;
+import com.wormless.services.analise.veredito.VereditoSOC;
 import com.wormless.dto.request.ArquivoUploadDTO;
 import com.wormless.dto.response.AchadoDTO;
 import com.wormless.dto.response.AnaliseJobResponseDTO;

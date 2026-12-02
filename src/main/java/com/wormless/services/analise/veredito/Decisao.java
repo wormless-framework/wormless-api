@@ -1,4 +1,4 @@
-package com.wormless.analise.veredito;
+package com.wormless.services.analise.veredito;
 
 public enum Decisao {
 

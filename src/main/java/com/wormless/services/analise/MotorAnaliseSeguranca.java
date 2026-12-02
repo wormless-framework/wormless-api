@@ -1,4 +1,4 @@
-package com.wormless.analise;
+package com.wormless.services.analise;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;

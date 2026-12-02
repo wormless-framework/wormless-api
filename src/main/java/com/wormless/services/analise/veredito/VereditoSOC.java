@@ -1,7 +1,7 @@
-package com.wormless.analise.veredito;
+package com.wormless.services.analise.veredito;
 
-import com.wormless.analise.Achado;
-import com.wormless.analise.ResultadoAnalise;
+import com.wormless.services.analise.Achado;
+import com.wormless.services.analise.ResultadoAnalise;
 import com.wormless.entities.enums.Severidade;
 import org.springframework.stereotype.Component;
 

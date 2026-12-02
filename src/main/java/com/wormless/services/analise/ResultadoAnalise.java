@@ -1,4 +1,4 @@
-package com.wormless.analise;
+package com.wormless.services.analise;
 
 import com.wormless.entities.enums.Severidade;
 

@@ -1,4 +1,4 @@
-package com.wormless.analise;
+package com.wormless.services.analise;
 
 /**
  * Famílias de teste suportadas pelo motor de análise.

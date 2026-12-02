@@ -1,10 +1,10 @@
-package com.wormless.analise.testes;
+package com.wormless.services.analise.testes;
 
-import com.wormless.analise.Achado;
-import com.wormless.analise.CategoriaTeste;
-import com.wormless.analise.ContextoAnalise;
-import com.wormless.analise.TesteSegurancaTemplate;
-import com.wormless.analise.mitre.TecnicaMitre;
+import com.wormless.services.analise.Achado;
+import com.wormless.services.analise.CategoriaTeste;
+import com.wormless.services.analise.ContextoAnalise;
+import com.wormless.services.analise.TesteSegurancaTemplate;
+import com.wormless.services.analise.mitre.TecnicaMitre;
 import com.wormless.entities.enums.Severidade;
 import org.springframework.stereotype.Component;
 

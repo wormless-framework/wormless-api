@@ -1,4 +1,4 @@
-package com.wormless.analise.mitre;
+package com.wormless.services.analise.mitre;
 
 /**
  * Subconjunto do catálogo MITRE ATT&CK (Enterprise) relevante para ameaças

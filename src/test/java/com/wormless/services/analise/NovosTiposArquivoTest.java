@@ -1,9 +1,9 @@
-package com.wormless.analise;
+package com.wormless.services.analise;
 
-import com.wormless.analise.testes.TesteConteudoZip;
-import com.wormless.analise.testes.TesteDocumentoWord;
-import com.wormless.analise.testes.TesteExecutavelPe;
-import com.wormless.analise.testes.TestePolyglotMagicBytes;
+import com.wormless.services.analise.testes.TesteConteudoZip;
+import com.wormless.services.analise.testes.TesteDocumentoWord;
+import com.wormless.services.analise.testes.TesteExecutavelPe;
+import com.wormless.services.analise.testes.TestePolyglotMagicBytes;
 import com.wormless.entities.enums.Severidade;
 import org.junit.jupiter.api.Test;
 

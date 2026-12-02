@@ -1,6 +1,6 @@
-package com.wormless.analise.veredito;
+package com.wormless.services.analise.veredito;
 
-import com.wormless.analise.Achado;
+import com.wormless.services.analise.Achado;
 
 import java.util.List;
 
