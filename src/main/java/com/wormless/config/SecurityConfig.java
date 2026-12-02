@@ -1,4 +1,6 @@
-package com.wormless.security;
+package com.wormless.config;
+
+import com.wormless.entities.enums.Role;
 
 import java.util.List;
 import org.springframework.beans.factory.annotation.Value;

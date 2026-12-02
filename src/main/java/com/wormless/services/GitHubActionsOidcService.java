@@ -1,4 +1,4 @@
-package com.wormless.security;
+package com.wormless.services;
 
 import com.wormless.dto.request.DependencyScanRequestDTO;
 import java.util.Arrays;

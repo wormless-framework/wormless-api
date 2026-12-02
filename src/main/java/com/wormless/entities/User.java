@@ -1,4 +1,6 @@
-package com.wormless.security;
+package com.wormless.entities;
+
+import com.wormless.entities.enums.Role;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;

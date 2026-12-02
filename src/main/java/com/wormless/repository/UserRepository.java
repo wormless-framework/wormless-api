@@ -1,4 +1,6 @@
-package com.wormless.security;
+package com.wormless.repository;
+
+import com.wormless.entities.User;
 
 import java.util.Optional;
 import org.springframework.data.jpa.repository.JpaRepository;

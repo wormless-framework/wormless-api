@@ -24,7 +24,7 @@ import com.wormless.exception.TipoArquivoNaoSuportadoException;
 import com.wormless.entities.RelatorioAmeaca;
 import com.wormless.entities.PipelineCICD;
 import com.wormless.repository.PipelineCICDRepository;
-import com.wormless.security.User;
+import com.wormless.entities.User;
 import com.wormless.repository.AnaliseJobRepository;
 import org.eclipse.jgit.api.errors.GitAPIException;
 

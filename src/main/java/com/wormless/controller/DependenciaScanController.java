@@ -3,7 +3,7 @@ package com.wormless.controller;
 import com.wormless.entities.DependenciaScan;
 import com.wormless.dto.request.DependencyScanRequestDTO;
 import com.wormless.dto.response.DependencyScanResponseDTO;
-import com.wormless.security.GitHubActionsOidcService;
+import com.wormless.services.GitHubActionsOidcService;
 import com.wormless.services.RepositorioDependencyScannerService;
 import com.wormless.services.DependenciaScanService;
 import jakarta.validation.Valid;

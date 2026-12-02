@@ -4,10 +4,10 @@ import com.wormless.dto.request.ArquivoUploadDTO;
 import com.wormless.dto.request.RepositorioRequestDTO;
 import com.wormless.dto.response.AnaliseJobResponseDTO;
 import com.wormless.dto.response.ArquivoSuspeitoDTO;
+import com.wormless.services.AuthService;
 import com.wormless.services.RepositorioScannerService;
 import com.wormless.services.SandboxService;
-import com.wormless.security.User;
-import com.wormless.security.UserRepository;
+import com.wormless.entities.User;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -30,16 +30,14 @@ public class SandboxController {
 
     private final SandboxService sandboxService;
     private final RepositorioScannerService repositorioScannerService;
-    private final UserRepository userRepository;
+    private final AuthService authService;
 
     @PostMapping("/analises")
     public ResponseEntity<AnaliseJobResponseDTO> iniciarAnalise(
             @ModelAttribute ArquivoUploadDTO uploadDTO,
             Principal principal) {
 
-        User proprietario = principal == null ? null : userRepository.findByEmail(principal.getName())
-                .orElseThrow(() ->
-                                    new IllegalArgumentException("Usuário autenticado não encontrado."));
+        User proprietario = principal == null ? null : authService.buscarPorEmail(principal.getName());
 
         AnaliseJobResponseDTO response =
                 sandboxService.iniciarAnalise(uploadDTO, proprietario);
@@ -57,10 +55,7 @@ public class SandboxController {
         return ResponseEntity.ok(
                 sandboxService.consultarResultadoDoUsuario(
                         id,
-                        userRepository.findByEmail(principal.getName())
-                                .orElseThrow(() ->
-                                    new IllegalArgumentException("Usuário autenticado não encontrado."))
-                                .getId())
+                        authService.buscarPorEmail(principal.getName()).getId())
         );
     }
 

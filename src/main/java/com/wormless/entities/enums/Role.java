@@ -1,4 +1,4 @@
-package com.wormless.security;
+package com.wormless.entities.enums;
 
 public enum Role {
     CLIENT,

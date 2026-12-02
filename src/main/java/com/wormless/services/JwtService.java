@@ -1,4 +1,6 @@
-package com.wormless.security;
+package com.wormless.services;
+
+import com.wormless.entities.User;
 
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;

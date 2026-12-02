@@ -21,13 +21,13 @@
     <!-- O filtro é um bean gerenciado pelo Spring e armazenado pela configuração de segurança. -->
     <Match>
         <Bug pattern="EI_EXPOSE_REP2" />
-        <Class name="com.wormless.security.SecurityConfig" />
+        <Class name="com.wormless.config.SecurityConfig" />
     </Match>
 
     <!-- A construção da chave valida a configuração e deve falhar rápido se o segredo for inválido. -->
     <Match>
         <Bug pattern="CT_CONSTRUCTOR_THROW" />
-        <Class name="com.wormless.security.JwtService" />
+        <Class name="com.wormless.services.JwtService" />
     </Match>
 
     <!-- O construtor gerado pelo Lombok apenas injeta dependências nos serviços Spring. -->

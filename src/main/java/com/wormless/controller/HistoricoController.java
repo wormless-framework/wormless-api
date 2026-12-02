@@ -1,8 +1,8 @@
 package com.wormless.controller;
 
 import com.wormless.dto.response.HistoricoRelatorioDTO;
-import com.wormless.security.UserRepository;
 import com.wormless.services.AnaliseJobService;
+import com.wormless.services.AuthService;
 import com.wormless.entities.RelatorioAmeaca;
 import com.wormless.services.RelatorioAmeacaService;
 import java.security.Principal;
@@ -22,23 +22,21 @@ public class HistoricoController {
 
     private final AnaliseJobService analiseJobService;
     private final RelatorioAmeacaService relatorioAmeacaService;
-    private final UserRepository userRepository;
+    private final AuthService authService;
 
     public HistoricoController(AnaliseJobService analiseJobService,
             RelatorioAmeacaService relatorioAmeacaService,
-            UserRepository userRepository) {
+            AuthService authService) {
         this.analiseJobService = analiseJobService;
         this.relatorioAmeacaService = relatorioAmeacaService;
-        this.userRepository = userRepository;
+        this.authService = authService;
     }
 
     @GetMapping("/analise/{analiseId}")
     public ResponseEntity<RelatorioAmeaca> buscarPorAnaliseId(
             Principal principal,
             @PathVariable Long analiseId) {
-        Long userId = userRepository.findByEmail(principal.getName())
-                .orElseThrow(() -> new IllegalArgumentException("Usuário autenticado não encontrado."))
-                .getId();
+        Long userId = authService.buscarPorEmail(principal.getName()).getId();
         return ResponseEntity.ok(relatorioAmeacaService.buscarPorAnaliseIdDoUsuario(analiseId, userId));
     }
 
@@ -50,9 +48,7 @@ public class HistoricoController {
         if (pagina < 0 || tamanho < 1 || tamanho > 100) {
             throw new IllegalArgumentException("Paginação inválida.");
         }
-        Long userId = userRepository.findByEmail(principal.getName())
-                .orElseThrow(() -> new IllegalArgumentException("Usuário autenticado não encontrado."))
-                .getId();
+        Long userId = authService.buscarPorEmail(principal.getName()).getId();
         return ResponseEntity.ok(analiseJobService.listarHistorico(
                 userId, PageRequest.of(pagina, tamanho, Sort.by(Sort.Direction.DESC, "dataInicio"))));
     }

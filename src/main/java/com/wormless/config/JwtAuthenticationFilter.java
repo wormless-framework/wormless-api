@@ -1,4 +1,6 @@
-package com.wormless.security;
+package com.wormless.config;
+
+import com.wormless.services.JwtService;
 
 import io.jsonwebtoken.Claims;
 import jakarta.servlet.FilterChain;
