@@ -16,7 +16,7 @@ import java.util.List;
 public class PoliticaMaiorAchado implements PoliticaSeveridade {
 
     @Override
-    public Severidade calcular(List<Achado> achados){
+    public Severidade calcular(List<Achado> achados) {
         // se a lista de achados estiver vazia ou nula, severidade é baixa
         if (achados == null || achados.isEmpty()) {
             return Severidade.BAIXA;

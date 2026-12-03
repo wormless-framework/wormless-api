@@ -17,7 +17,7 @@ public interface PoliticaSeveridade {
     
     // Por padrão, considera-se ameaça a partir de severidade MEDIA.
     // Sobscrever esse critério para políticas mais rrestritivas
-    default boolean ameacaDetectada(List<Achado> achados){
+    default boolean ameacaDetectada(List<Achado> achados) {
         return calcular(achados).ordinal() >= Severidade.MEDIA.ordinal();
     }
 

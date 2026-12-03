@@ -5,7 +5,6 @@ import com.wormless.entities.enums.Severidade;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Component;
 
-import java.util.Comparator;
 import java.util.List;
 
 @Component
@@ -22,10 +21,10 @@ public class PoliticaPonderada implements PoliticaSeveridade {
         CategoriaTeste.REDE, 3,
         CategoriaTeste.ESTATICA, 2,
         CategoriaTeste.HEURISTICA, 1
-    )
+    );
 
     @Override
-    public Severidade calcular(List<Achado> achados){
+    public Severidade calcular(List<Achado> achados) {
         // se a lista de achados estiver vazia ou nula, severidade é baixa
         if (achados == null || achados.isEmpty()) {
             return Severidade.BAIXA;

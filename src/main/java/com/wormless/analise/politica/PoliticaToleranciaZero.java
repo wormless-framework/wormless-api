@@ -15,7 +15,7 @@ import java.util.List;
 )
 public class PoliticaToleranciaZero implements PoliticaSeveridade {
     @Override
-    public Severidade calcular(List<Achado> achados){
+    public Severidade calcular(List<Achado> achados) {
         // se a lista de achados estiver vazia ou nula, severidade é baixa
         if (achados == null || achados.isEmpty()) {
             return Severidade.BAIXA;
@@ -26,7 +26,7 @@ public class PoliticaToleranciaZero implements PoliticaSeveridade {
             .anyMatch(achado -> achado.categoria() == CategoriaTeste.REPUTACAO);
 
         // se tiver, retorna severidade critica
-        if (temReputacao){
+        if (temReputacao) {
             return Severidade.CRITICA;
         }
 
