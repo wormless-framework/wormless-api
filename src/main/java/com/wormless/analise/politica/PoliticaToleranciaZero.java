@@ -1,6 +1,7 @@
 package com.wormless.analise.politica;
 
 import com.wormless.analise.Achado;
+import com.wormless.analise.CategoriaTeste;
 import com.wormless.entities.enums.Severidade;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Component;

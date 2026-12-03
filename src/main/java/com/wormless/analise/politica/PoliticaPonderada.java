@@ -2,9 +2,11 @@ package com.wormless.analise.politica;
 
 import com.wormless.analise.Achado;
 import com.wormless.entities.enums.Severidade;
+import com.wormless.analise.CategoriaTeste;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Component;
 
+import java.util.Map;
 import java.util.List;
 
 @Component
@@ -31,8 +33,9 @@ public class PoliticaPonderada implements PoliticaSeveridade {
         }
 
         //soma o peso de cada achado na lista
-        int pontuacao = achado.stream()
-            .mapToInt(achado -> PESO_CATEGORIA.getOrDefult(achado.categoria(), 1)) * (achado.severidade.ordinal() + 1)
+        int pontuacao = achados.stream()
+            .mapToInt(achado -> PESO_CATEGORIA.getOrDefault(achado.categoria(), 1)
+                    * (achado.severidade().ordinal() + 1))
             .sum();
 
 

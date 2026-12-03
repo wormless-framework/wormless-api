@@ -14,8 +14,7 @@ import java.util.List;
     havingValue = "escalonamento",
     matchIfMissing = true
 )
-public class PoliticaSeveridadeEscalonamento
-        implements PoliticaSeveridade {
+public class PoliticaEscalonamento implements PoliticaSeveridade {
 
     private static final int ACHADOS_GRAVES_PARA_ESCALAR = 3;
     // a ideia é analisar todos os achados, identidicar o mais grave,
