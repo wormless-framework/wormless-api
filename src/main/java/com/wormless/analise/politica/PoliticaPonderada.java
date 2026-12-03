@@ -16,7 +16,7 @@ import java.util.List;
 public class PoliticaPonderada implements PoliticaSeveridade {
 
     // atribui um peso para cada categoria
-    private static final Map<CategoriaTeste, Integer>, PESO_CATEGORIA = Map.of(
+    private static final Map<CategoriaTeste, Integer> PESO_CATEGORIA = Map.of(
         CategoriaTeste.REPUTACAO, 4,
         CategoriaTeste.ESTRUTURAL, 3,
         CategoriaTeste.REDE, 3,
