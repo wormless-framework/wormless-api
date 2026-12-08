@@ -13,6 +13,7 @@ import com.wormless.analise.testes.TesteIndicadoresRede;
 import com.wormless.analise.veredito.Decisao;
 import com.wormless.analise.veredito.VereditoCI;
 import com.wormless.analise.veredito.VereditoSOC;
+import com.wormless.analise.politica.PoliticaEscalonamento;
 import com.wormless.entities.enums.Severidade;
 import com.wormless.instancias.instancia1.HookAuditoriaUploadWeb;
 import com.wormless.instancias.instancia1.HookOcultarRuidoWeb;
@@ -109,7 +110,7 @@ class InstanciasHookTest {
             ResultadoAnalise puro = analisar("app.exe", EXECUTAVEL, List.of());
             ResultadoAnalise pipeline = analisar("app.exe", EXECUTAVEL, hooks);
 
-            VereditoCI vereditoCI = new VereditoCI(Severidade.ALTA);
+            VereditoCI vereditoCI = new VereditoCI(Severidade.ALTA, new PoliticaEscalonamento());
 
             assertThat(vereditoCI.decidir(puro.achados()).decisao()).isEqualTo(Decisao.APROVADO);
             assertThat(vereditoCI.decidir(pipeline.achados()).decisao()).isEqualTo(Decisao.BLOQUEADO);
@@ -136,7 +137,10 @@ class InstanciasHookTest {
             assertThat(resultado.achados())
                     .extracting(Achado::idTeste)
                     .containsOnlyOnce("EMAIL_POLITICA_EXE");
-            assertThat(new VereditoSOC().decidir(resultado.achados()).decisao()).isEqualTo(Decisao.REVISAR);
+            assertThat(new VereditoSOC(new PoliticaEscalonamento())
+                    .decidir(resultado.achados())
+                    .decisao())
+                    .isEqualTo(Decisao.REVISAR);
         }
     }
 }
