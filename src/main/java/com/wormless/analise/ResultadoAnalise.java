@@ -1,12 +1,13 @@
 package com.wormless.analise;
 
+import com.wormless.analise.politica.PoliticaSeveridade;
 import com.wormless.entities.enums.Severidade;
 
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.Comparator;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Objects;
 import java.util.stream.Collectors;
 
 /**
@@ -17,12 +18,6 @@ import java.util.stream.Collectors;
  */
 public record ResultadoAnalise(List<Achado> achados) {
 
-    /**
-     * A partir de quantos achados graves a severidade geral sobe um nível.
-     * O acúmulo de indicadores é, por si só, um agravante.
-     */
-    private static final int ACHADOS_GRAVES_PARA_ESCALAR = 3;
-
     public ResultadoAnalise {
         achados = List.copyOf(achados);
     }
@@ -31,26 +26,10 @@ public record ResultadoAnalise(List<Achado> achados) {
         return new ResultadoAnalise(List.of());
     }
 
-    public Severidade severidadeGeral() {
-
-        if (achados.isEmpty()) {
-            return Severidade.BAIXA;
-        }
-
-        Severidade maior = achados.stream()
-                .map(Achado::severidade)
-                .max(Comparator.comparingInt(Severidade::ordinal))
-                .orElse(Severidade.BAIXA);
-
-        long graves = achados.stream()
-                .filter(achado -> achado.severidade().ordinal() >= Severidade.ALTA.ordinal())
-                .count();
-
-        if (graves >= ACHADOS_GRAVES_PARA_ESCALAR && maior.ordinal() < Severidade.CRITICA.ordinal()) {
-            return Severidade.values()[maior.ordinal() + 1];
-        }
-
-        return maior;
+    /** Calcula a severidade geral aplicando a política de severidade ativa. */
+    public Severidade severidadeGeral(PoliticaSeveridade politica) {
+        Objects.requireNonNull(politica, "politica");
+        return politica.calcular(achados);
     }
 
     /** Descrições legíveis, no formato exposto pela API. */
