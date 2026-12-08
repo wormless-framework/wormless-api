@@ -26,6 +26,7 @@ import com.wormless.entities.PipelineCICD;
 import com.wormless.repository.PipelineCICDRepository;
 import com.wormless.security.User;
 import com.wormless.repository.AnaliseJobRepository;
+import com.wormless.analise.politica.PoliticaSeveridade;
 import org.eclipse.jgit.api.errors.GitAPIException;
 
 import lombok.RequiredArgsConstructor;
@@ -52,6 +53,7 @@ public class SandboxService {
     private final RelatorioAmeacaService relatorioAmeacaService;
     private final PipelineCICDRepository pipelineCICDRepository;
     private final AnaliseJobRepository analiseJobRepository;
+    private final PoliticaSeveridade politicaSeveridade;
 
     // Hook 2: o upload manual é triado por um analista; o deep-scan de
     // repositório serve de portão de CI e pode bloquear.
@@ -375,7 +377,7 @@ public class SandboxService {
                 job.getId(),
                 job.getStatus().name(),
                 veredito != null && veredito.ameacaDetectada(),
-                resultado.severidadeGeral(),
+                resultado.severidadeGeral(politicaSeveridade),
                 veredito == null ? null : veredito.decisao().name(),
                 veredito == null ? null : veredito.justificativa(),
                 resumo,
