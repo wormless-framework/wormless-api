@@ -36,7 +36,6 @@ public class Ameaca {
     private Long id;
 
     private String nome;
-
     private String tipo;
 
     @Column(columnDefinition = "TEXT")

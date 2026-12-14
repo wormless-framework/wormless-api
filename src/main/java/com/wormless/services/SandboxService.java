@@ -40,7 +40,6 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.LocalDateTime;
 import java.util.List;
-import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -111,11 +110,8 @@ public class SandboxService {
 
             analiseJobService.salvar(jobSalvo);
 
-            // A IA gera o relatório forense a partir dos achados, em texto legível
-            RelatorioAmeaca relatorio = analiseIAService.analisar(
-                    textoParaIA(resultado),
-                    jobSalvo
-            );
+            // A IA gera o relatório a partir dos achados (hook 3, via facade)
+            RelatorioAmeaca relatorio = analiseIAService.analisar(resultado, jobSalvo);
 
             relatorioAmeacaService.salvar(relatorio);
             finalizar(jobSalvo, resultado);
@@ -269,11 +265,8 @@ public class SandboxService {
             jobSalvo.setResultadoBruto(resultado.paraResultadoBruto());
             analiseJobService.salvar(jobSalvo);
 
-            // Envia os achados formatados para a IA redigir o relatório forense
-            RelatorioAmeaca relatorio = analiseIAService.analisar(
-                    textoParaIA(resultado), 
-                    jobSalvo
-            );
+            // A IA gera o relatório a partir dos achados (hook 3, via facade)
+            RelatorioAmeaca relatorio = analiseIAService.analisar(resultado, jobSalvo);
             relatorioAmeacaService.salvar(relatorio);
 
             finalizar(jobSalvo, resultado);
@@ -385,17 +378,6 @@ public class SandboxService {
                 achados,
                 criarRelatorioIA(job.getId())
         );
-    }
-
-    /**
-     * Um achado por linha, com categoria e severidade, para o prompt da IA
-     * (o TSV do resultadoBruto é pensado para máquina, não para leitura).
-     */
-    private String textoParaIA(ResultadoAnalise resultado) {
-        return resultado.achados().stream()
-                .map(achado -> "[" + achado.categoria() + "] "
-                        + achado.severidade() + " - " + achado.paraTexto())
-                .collect(Collectors.joining("\n"));
     }
 
     /** Relatório da IA gravado para a análise, ou {@code null} se não houver. */
