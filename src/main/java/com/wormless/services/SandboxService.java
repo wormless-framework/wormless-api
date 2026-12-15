@@ -2,6 +2,7 @@ package com.wormless.services;
 
 import com.wormless.analise.ContextoAnalise;
 import com.wormless.analise.MotorAnaliseSeguranca;
+import com.wormless.analise.OrigemAnalise;
 import com.wormless.analise.ResultadoAnalise;
 import com.wormless.analise.TipoArquivo;
 import com.wormless.analise.veredito.EstrategiaVeredito;
@@ -252,10 +253,12 @@ public class SandboxService {
             
             // Lê os bytes do ficheiro físico clonado e cria o contexto
             byte[] bytes = java.nio.file.Files.readAllBytes(arquivoFisico);
+            // Mesma regra de origem do veredito: job com pipeline ativa os hooks da instância pipeline
             ContextoAnalise contexto = ContextoAnalise.de(
                     arquivoSalvo.getNomeOriginal(),
                     arquivoSalvo.getTipoMime(),
-                    bytes
+                    bytes,
+                    origemPara(jobSalvo)
             );
 
             // Executa a mesma esteira de testes estáticos do upload
@@ -297,7 +300,12 @@ public class SandboxService {
      * deep-scan de repositório; os demais, do upload manual.
      */
     private EstrategiaVeredito estrategiaPara(AnaliseJob job) {
-        return job.getPipelineCICD() != null ? vereditoCI : vereditoSOC;
+        return origemPara(job) == OrigemAnalise.PIPELINE ? vereditoCI : vereditoSOC;
+    }
+
+    /** Jobs vinculados a um pipeline são de origem PIPELINE; os demais, UPLOAD. */
+    private static OrigemAnalise origemPara(AnaliseJob job) {
+        return job.getPipelineCICD() != null ? OrigemAnalise.PIPELINE : OrigemAnalise.UPLOAD;
     }
 
     /** Encerra o job conforme o veredito: bloqueio rejeita, o resto conclui. */
