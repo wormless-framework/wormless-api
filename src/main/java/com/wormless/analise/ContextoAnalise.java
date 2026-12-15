@@ -21,18 +21,29 @@ import java.util.HexFormat;
  * @param tamanho     tamanho em bytes
  * @param conteudo    conteúdo decodificado em ISO-8859-1
  * @param sha256      hash SHA-256 do conteúdo, em hexadecimal minúsculo
+ * @param origem      de onde veio o artefato (upload manual ou pipeline)
  */
 public record ContextoAnalise(
         String nomeArquivo,
         String tipoMime,
         long tamanho,
         String conteudo,
-        String sha256) {
+        String sha256,
+        OrigemAnalise origem) {
 
     /** Quantidade de bytes iniciais inspecionados na verificação de cabeçalho. */
     public static final int TAMANHO_CABECALHO = 1024;
 
+    public ContextoAnalise {
+        origem = origem == null ? OrigemAnalise.UPLOAD : origem;
+    }
+
+    /** Contexto de upload manual. */
     public static ContextoAnalise de(String nomeArquivo, String tipoMime, byte[] bytes) {
+        return de(nomeArquivo, tipoMime, bytes, OrigemAnalise.UPLOAD);
+    }
+
+    public static ContextoAnalise de(String nomeArquivo, String tipoMime, byte[] bytes, OrigemAnalise origem) {
 
         if (bytes == null) {
             throw new BusinessException("O conteúdo do arquivo deve ser informado.");
@@ -43,8 +54,14 @@ public record ContextoAnalise(
                 tipoMime,
                 bytes.length,
                 new String(bytes, StandardCharsets.ISO_8859_1),
-                calcularSha256(bytes)
+                calcularSha256(bytes),
+                origem
         );
+    }
+
+    /** O artefato veio de um pipeline de CI/CD. */
+    public boolean vemDePipeline() {
+        return origem == OrigemAnalise.PIPELINE;
     }
 
     private static String calcularSha256(byte[] bytes) {
