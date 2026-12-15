@@ -19,7 +19,10 @@
  *       o que faz o build ser barrado ({@code aposTeste}).</li>
  * </ul>
  *
- * <p>Ativação: {@code wormless.instancia=pipeline} (ou variável de ambiente
- * {@code WORMLESS_INSTANCIA=pipeline}).</p>
+ * <p>Ativação: automática, por job. Os hooks estão sempre registrados, mas só
+ * agem quando o job veio de um pipeline — isto é, quando o {@code AnaliseJob}
+ * está vinculado a um {@code PipelineCICD} e o {@code ContextoAnalise} tem
+ * origem {@link com.wormless.analise.OrigemAnalise#PIPELINE}. Uploads manuais
+ * passam por eles sem alteração.</p>
  */
 package com.wormless.instancias.instancia3;

@@ -6,7 +6,6 @@ import com.wormless.analise.hook.HookTesteSeguranca;
 import com.wormless.analise.TesteSeguranca;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Component;
 
 import java.util.List;
@@ -23,7 +22,6 @@ import java.util.List;
  * alteração: este hook só observa.</p>
  */
 @Component
-@ConditionalOnProperty(name = "wormless.instancia", havingValue = "pipeline")
 public class HookCronometroPipeline implements HookTesteSeguranca {
 
     private static final Logger LOG = LoggerFactory.getLogger(HookCronometroPipeline.class);
@@ -45,7 +43,10 @@ public class HookCronometroPipeline implements HookTesteSeguranca {
 
     @Override
     public void antesDoTeste(TesteSeguranca teste, ContextoAnalise contexto) {
-        inicio.set(System.nanoTime());
+        // Só cronometra jobs vindos de pipeline: sem início, aposTeste não mede nada.
+        if (contexto.vemDePipeline()) {
+            inicio.set(System.nanoTime());
+        }
     }
 
     @Override

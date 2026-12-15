@@ -4,6 +4,7 @@ import com.wormless.analise.Achado;
 import com.wormless.analise.ContextoAnalise;
 import com.wormless.analise.hook.HookTesteSeguranca;
 import com.wormless.analise.MotorAnaliseSeguranca;
+import com.wormless.analise.OrigemAnalise;
 import com.wormless.analise.ResultadoAnalise;
 import com.wormless.analise.TesteSeguranca;
 import com.wormless.analise.TesteSegurancaTemplate;
@@ -42,11 +43,16 @@ class InstanciasHookTest {
             "MZ\u0090\u0000 conteudo".getBytes(StandardCharsets.ISO_8859_1);
 
     private static ResultadoAnalise analisar(String nome, byte[] bytes, List<HookTesteSeguranca> hooks) {
+        return analisar(nome, bytes, hooks, OrigemAnalise.UPLOAD);
+    }
+
+    private static ResultadoAnalise analisar(String nome, byte[] bytes, List<HookTesteSeguranca> hooks,
+                                             OrigemAnalise origem) {
         List<TesteSegurancaTemplate> testes =
                 List.of(new TesteIndicadoresRede(), new TesteEntropia(), new TesteExecutavelPe());
         // O Spring injeta os hooks no template de cada teste; aqui fazemos isso à mão.
         testes.forEach(teste -> teste.registrarHooks(hooks));
-        return new MotorAnaliseSeguranca(List.<TesteSeguranca>copyOf(testes)).analisar(ContextoAnalise.de(nome, null, bytes));
+        return new MotorAnaliseSeguranca(List.<TesteSeguranca>copyOf(testes)).analisar(ContextoAnalise.de(nome, null, bytes, origem));
     }
 
     @Nested
@@ -89,9 +95,19 @@ class InstanciasHookTest {
 
         @Test
         void achadosDeRedeSobemUmNivel() {
-            assertThat(analisar("a.pdf", DOCUMENTO_COM_LINKS, hooks).achados())
+            assertThat(analisar("a.pdf", DOCUMENTO_COM_LINKS, hooks, OrigemAnalise.PIPELINE).achados())
                     .extracting(Achado::severidade)
                     .containsOnly(Severidade.CRITICA);
+        }
+
+        @Test
+        void uploadManualNaoEAfetadoPelosHooksDePipeline() {
+            assertThat(analisar("a.pdf", DOCUMENTO_COM_LINKS, hooks, OrigemAnalise.UPLOAD).achados())
+                    .extracting(Achado::severidade)
+                    .containsOnly(Severidade.ALTA);
+
+            assertThat(new HookEscopoPipeline().deveExecutar(new TesteEntropia(),
+                    ContextoAnalise.de("build.zip", null, EXECUTAVEL, OrigemAnalise.UPLOAD))).isTrue();
         }
 
         @Test
@@ -99,16 +115,16 @@ class InstanciasHookTest {
             TesteSeguranca entropia = new TesteEntropia();
 
             assertThat(new HookEscopoPipeline().deveExecutar(entropia,
-                    ContextoAnalise.de("build.zip", null, EXECUTAVEL))).isFalse();
+                    ContextoAnalise.de("build.zip", null, EXECUTAVEL, OrigemAnalise.PIPELINE))).isFalse();
             assertThat(new HookEscopoPipeline().deveExecutar(entropia,
-                    ContextoAnalise.de("app.exe", null, EXECUTAVEL))).isTrue();
+                    ContextoAnalise.de("app.exe", null, EXECUTAVEL, OrigemAnalise.PIPELINE))).isTrue();
         }
 
         @Test
         void achadoEscaladoPassaABloquearNoVereditoCI() {
             // Executável com cabeçalho PE corrompido: o framework puro gera MEDIA (ESTRUTURAL).
             ResultadoAnalise puro = analisar("app.exe", EXECUTAVEL, List.of());
-            ResultadoAnalise pipeline = analisar("app.exe", EXECUTAVEL, hooks);
+            ResultadoAnalise pipeline = analisar("app.exe", EXECUTAVEL, hooks, OrigemAnalise.PIPELINE);
 
             VereditoCI vereditoCI = new VereditoCI(Severidade.ALTA, new PoliticaEscalonamento());
 

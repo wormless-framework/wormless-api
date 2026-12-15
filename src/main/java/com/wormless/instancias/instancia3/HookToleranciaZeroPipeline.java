@@ -6,7 +6,6 @@ import com.wormless.analise.ContextoAnalise;
 import com.wormless.analise.hook.HookTesteSeguranca;
 import com.wormless.analise.TesteSeguranca;
 import com.wormless.entities.enums.Severidade;
-import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Component;
 
 import java.util.List;
@@ -32,7 +31,6 @@ import java.util.Set;
  * intacta; só a consequência muda nesta instância.</p>
  */
 @Component
-@ConditionalOnProperty(name = "wormless.instancia", havingValue = "pipeline")
 public class HookToleranciaZeroPipeline implements HookTesteSeguranca {
 
     /** Categorias tratadas com tolerância zero em artefatos de build. */
@@ -48,6 +46,12 @@ public class HookToleranciaZeroPipeline implements HookTesteSeguranca {
 
     @Override
     public List<Achado> aposTeste(TesteSeguranca teste, ContextoAnalise contexto, List<Achado> achados) {
+
+        // Política de tolerância zero só vale para artefatos de pipeline.
+        if (!contexto.vemDePipeline()) {
+            return achados;
+        }
+
         return achados.stream()
                 .map(this::escalar)
                 .toList();
