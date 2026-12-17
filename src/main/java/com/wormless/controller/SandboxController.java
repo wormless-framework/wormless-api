@@ -68,11 +68,14 @@ public class SandboxController {
 
     @PostMapping("/repositorio/deep-scan")
     public ResponseEntity<AnaliseJobResponseDTO> deepScanRepositorio(
-            @Valid @RequestBody RepositorioRequestDTO request) {
+            @Valid @RequestBody RepositorioRequestDTO request,
+            Principal principal) {
 
+        // Rota autenticada: o dono permite consultar o relatório depois
         AnaliseJobResponseDTO response = sandboxService.iniciarAnaliseDeRepositorio(
                 request.getUrl(),
-                request.getCaminhoArquivo()
+                request.getCaminhoArquivo(),
+                usuarioAutenticado(principal)
         );
 
         return ResponseEntity.status(HttpStatus.CREATED).body(response);

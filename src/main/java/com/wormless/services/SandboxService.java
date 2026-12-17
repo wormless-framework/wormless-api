@@ -203,7 +203,8 @@ public class SandboxService {
     }
 
     @Transactional
-    public AnaliseJobResponseDTO iniciarAnaliseDeRepositorio(String repoUrl, String caminhoArquivo) {
+    public AnaliseJobResponseDTO iniciarAnaliseDeRepositorio(
+            String repoUrl, String caminhoArquivo, User proprietario) {
         if (repoUrl == null || repoUrl.isBlank() || caminhoArquivo == null || caminhoArquivo.isBlank()) {
             throw new BusinessException("A URL do repositório e o caminho do arquivo são obrigatórios.");
         }
@@ -234,6 +235,8 @@ public class SandboxService {
             arquivo.setTipoMime("application/octet-stream");
             arquivo.setCaminhoTemporario(arquivoFisico.toString());
             arquivo.setDataUpload(java.time.LocalDateTime.now());
+            // Sem dono, as consultas por proprietário não encontram o job
+            arquivo.setProprietario(proprietario);
             Arquivo arquivoSalvo = arquivoService.salvar(arquivo);
 
             PipelineCICD pipeline = pipelineCICDRepository.findByRepositorio(repoUrl)
