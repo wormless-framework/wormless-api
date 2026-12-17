@@ -284,7 +284,7 @@ classDiagram
     }
 
     class HookToleranciaZeroPipeline {
-        <<component · ordem 100>>
+        <<component · ordem 90>>
         -Set~CategoriaTeste~ CATEGORIAS_CRITICAS
         +aposTeste(TesteSeguranca, ContextoAnalise, List~Achado~) List~Achado~
         -escalar(Achado) Achado
