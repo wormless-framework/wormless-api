@@ -75,6 +75,7 @@ public class SandboxController {
         AnaliseJobResponseDTO response = sandboxService.iniciarAnaliseDeRepositorio(
                 request.getUrl(),
                 request.getCaminhoArquivo(),
+                request.getReferencia(),
                 usuarioAutenticado(principal)
         );
 

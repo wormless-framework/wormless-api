@@ -48,7 +48,7 @@ class SandboxServiceDeepScanTest {
         when(arquivoService.salvar(any())).thenThrow(new IllegalStateException("interrompido"));
 
         assertThatThrownBy(() -> sandboxService.iniciarAnaliseDeRepositorio(
-                repositorio.toUri().toString(), "script.sh", dono))
+                repositorio.toUri().toString(), "script.sh", null, dono))
                 .hasMessage("interrompido");
 
         ArgumentCaptor<Arquivo> salvo = ArgumentCaptor.forClass(Arquivo.class);
