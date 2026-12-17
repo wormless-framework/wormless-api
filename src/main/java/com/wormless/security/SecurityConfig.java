@@ -41,6 +41,8 @@ public class SecurityConfig {
                         .requestMatchers("/auth/**").permitAll()
                         .requestMatchers(HttpMethod.POST, "/sandbox/analises").permitAll()
                         .requestMatchers(HttpMethod.POST, "/sandbox/repositorio/triagem").permitAll()
+                        // Pipelines de CI chamam o deep-scan sem login; com token, o dono é gravado
+                        .requestMatchers(HttpMethod.POST, "/sandbox/repositorio/deep-scan").permitAll()
                         .requestMatchers(HttpMethod.POST, "/dependencias/scan").permitAll()
                         .requestMatchers("/sandbox/**")
                         .hasAnyRole(Role.CLIENT.name(), Role.SOC_ANALYST.name(), Role.SOC_ADMIN.name())
