@@ -39,9 +39,13 @@ public class HookToleranciaZeroPipeline implements HookTesteSeguranca {
             CategoriaTeste.REDE
     );
 
+    /**
+     * Antes do filtro de ruído da instância web (ordem 100): com as duas ligadas,
+     * o achado é elevado primeiro e só depois filtrado, sempre na mesma ordem.
+     */
     @Override
     public int ordem() {
-        return 100;
+        return 90;
     }
 
     @Override
