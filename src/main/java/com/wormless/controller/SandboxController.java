@@ -37,9 +37,7 @@ public class SandboxController {
             @ModelAttribute ArquivoUploadDTO uploadDTO,
             Principal principal) {
 
-        User proprietario = principal == null ? null : userRepository.findByEmail(principal.getName())
-                .orElseThrow(() ->
-                                    new IllegalArgumentException("Usuário autenticado não encontrado."));
+        User proprietario = principal == null ? null : usuarioAutenticado(principal);
 
         AnaliseJobResponseDTO response =
                 sandboxService.iniciarAnalise(uploadDTO, proprietario);
@@ -56,11 +54,7 @@ public class SandboxController {
 
         return ResponseEntity.ok(
                 sandboxService.consultarResultadoDoUsuario(
-                        id,
-                        userRepository.findByEmail(principal.getName())
-                                .orElseThrow(() ->
-                                    new IllegalArgumentException("Usuário autenticado não encontrado."))
-                                .getId())
+                        id, usuarioAutenticado(principal).getId())
         );
     }
 
@@ -74,13 +68,23 @@ public class SandboxController {
 
     @PostMapping("/repositorio/deep-scan")
     public ResponseEntity<AnaliseJobResponseDTO> deepScanRepositorio(
-            @Valid @RequestBody RepositorioRequestDTO request) {
+            @Valid @RequestBody RepositorioRequestDTO request,
+            Principal principal) {
 
+        // Rota autenticada: o dono permite consultar o relatório depois
         AnaliseJobResponseDTO response = sandboxService.iniciarAnaliseDeRepositorio(
                 request.getUrl(),
-                request.getCaminhoArquivo()
+                request.getCaminhoArquivo(),
+                request.getReferencia(),
+                usuarioAutenticado(principal)
         );
 
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
+    }
+
+    private User usuarioAutenticado(Principal principal) {
+        return userRepository.findByEmail(principal.getName())
+                .orElseThrow(() ->
+                        new IllegalArgumentException("Usuário autenticado não encontrado."));
     }
 }

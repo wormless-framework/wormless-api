@@ -5,7 +5,6 @@ import com.wormless.analise.hook.HookTesteSeguranca;
 import com.wormless.analise.TesteSeguranca;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Component;
 
 import java.util.Locale;
@@ -29,7 +28,6 @@ import java.util.Set;
  * template pular o teste — sem editar o teste e sem editar o template.</p>
  */
 @Component
-@ConditionalOnProperty(name = "wormless.instancia", havingValue = "pipeline")
 public class HookEscopoPipeline implements HookTesteSeguranca {
 
     private static final Logger LOG = LoggerFactory.getLogger(HookEscopoPipeline.class);
@@ -48,6 +46,11 @@ public class HookEscopoPipeline implements HookTesteSeguranca {
 
     @Override
     public boolean deveExecutar(TesteSeguranca teste, ContextoAnalise contexto) {
+
+        // Só restringe o escopo de jobs vindos de pipeline; upload manual roda tudo.
+        if (!contexto.vemDePipeline()) {
+            return true;
+        }
 
         if (TESTES_FORA_DO_ESCOPO.contains(teste.id())) {
             LOG.debug("[PIPELINE] Teste '{}' fora do escopo de artefatos de build.", teste.id());

@@ -3,7 +3,8 @@ package com.wormless.services;
 import com.wormless.dto.request.RepositorioRequestDTO;
 import com.wormless.dto.response.ArquivoSuspeitoDTO;
 import lombok.extern.slf4j.Slf4j;
-import org.eclipse.jgit.api.Git;
+import com.wormless.exception.BusinessException;
+import com.wormless.exception.ResourceNotFoundException;
 import org.springframework.stereotype.Service;
 import org.springframework.util.FileSystemUtils;
 
@@ -29,13 +30,10 @@ public class RepositorioScannerService {
             diretorioTemp = Files.createTempDirectory("wormless-repo-");
 
             // 2. Faz o clone do repositório
-            Git.cloneRepository()
-                    .setURI(request.getUrl())
-                    .setDirectory(diretorioTemp.toFile())
-                    .setCloneAllBranches(false)
-                    .call();
+            String commit = ClonadorGit.clonar(
+                    request.getUrl(), request.getReferencia(), diretorioTemp.toFile());
 
-            log.info("Clone finalizado. Iniciando varredura em: {}", diretorioTemp);
+            log.info("Clone do commit {} finalizado. Iniciando varredura em: {}", commit, diretorioTemp);
 
             // 3. Percorre todos os arquivos clonados
             Path finalDiretorioTemp = diretorioTemp;
@@ -63,6 +61,9 @@ public class RepositorioScannerService {
                      });
             }
 
+        } catch (BusinessException | ResourceNotFoundException e) {
+            // Referência inválida ou inexistente: erro do pedido, não da triagem
+            throw e;
         } catch (Exception e) {
             log.error("Erro ao clonar ou analisar repositório: ", e);
             throw new RuntimeException("Falha na triagem do repositório Git.");

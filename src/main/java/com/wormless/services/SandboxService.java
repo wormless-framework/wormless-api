@@ -2,6 +2,7 @@ package com.wormless.services;
 
 import com.wormless.analise.ContextoAnalise;
 import com.wormless.analise.MotorAnaliseSeguranca;
+import com.wormless.analise.OrigemAnalise;
 import com.wormless.analise.ResultadoAnalise;
 import com.wormless.analise.TipoArquivo;
 import com.wormless.analise.veredito.EstrategiaVeredito;
@@ -30,6 +31,7 @@ import com.wormless.analise.politica.PoliticaSeveridade;
 import org.eclipse.jgit.api.errors.GitAPIException;
 
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
@@ -41,6 +43,7 @@ import java.nio.file.Path;
 import java.time.LocalDateTime;
 import java.util.List;
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class SandboxService {
@@ -201,8 +204,14 @@ public class SandboxService {
         return consultarResultado(analiseId);
     }
 
+    /**
+     * Deep-scan de um arquivo do repositório. {@code referencia} escolhe a
+     * branch ou ref a analisar (ex.: {@code refs/pull/12/head}); vazia, usa a
+     * branch padrão.
+     */
     @Transactional
-    public AnaliseJobResponseDTO iniciarAnaliseDeRepositorio(String repoUrl, String caminhoArquivo) {
+    public AnaliseJobResponseDTO iniciarAnaliseDeRepositorio(
+            String repoUrl, String caminhoArquivo, String referencia, User proprietario) {
         if (repoUrl == null || repoUrl.isBlank() || caminhoArquivo == null || caminhoArquivo.isBlank()) {
             throw new BusinessException("A URL do repositório e o caminho do arquivo são obrigatórios.");
         }
@@ -210,11 +219,8 @@ public class SandboxService {
         try {
             diretorioTemp = java.nio.file.Files.createTempDirectory("wormless-deepscan-");
             
-            org.eclipse.jgit.api.Git.cloneRepository()
-                    .setURI(repoUrl)
-                    .setDirectory(diretorioTemp.toFile())
-                    .setDepth(1)
-                    .call();
+            String commit = ClonadorGit.clonar(repoUrl, referencia, diretorioTemp.toFile());
+            log.info("Deep-scan de {} no commit {}", caminhoArquivo, commit);
 
             java.nio.file.Path raizRepositorio = diretorioTemp.toRealPath();
             java.nio.file.Path arquivoFisico = diretorioTemp.resolve(caminhoArquivo).toRealPath();
@@ -233,6 +239,8 @@ public class SandboxService {
             arquivo.setTipoMime("application/octet-stream");
             arquivo.setCaminhoTemporario(arquivoFisico.toString());
             arquivo.setDataUpload(java.time.LocalDateTime.now());
+            // Sem dono, as consultas por proprietário não encontram o job
+            arquivo.setProprietario(proprietario);
             Arquivo arquivoSalvo = arquivoService.salvar(arquivo);
 
             PipelineCICD pipeline = pipelineCICDRepository.findByRepositorio(repoUrl)
@@ -252,10 +260,12 @@ public class SandboxService {
             
             // Lê os bytes do ficheiro físico clonado e cria o contexto
             byte[] bytes = java.nio.file.Files.readAllBytes(arquivoFisico);
+            // Mesma regra de origem do veredito: job com pipeline ativa os hooks da instância pipeline
             ContextoAnalise contexto = ContextoAnalise.de(
                     arquivoSalvo.getNomeOriginal(),
                     arquivoSalvo.getTipoMime(),
-                    bytes
+                    bytes,
+                    origemPara(jobSalvo)
             );
 
             // Executa a mesma esteira de testes estáticos do upload
@@ -297,7 +307,12 @@ public class SandboxService {
      * deep-scan de repositório; os demais, do upload manual.
      */
     private EstrategiaVeredito estrategiaPara(AnaliseJob job) {
-        return job.getPipelineCICD() != null ? vereditoCI : vereditoSOC;
+        return origemPara(job) == OrigemAnalise.PIPELINE ? vereditoCI : vereditoSOC;
+    }
+
+    /** Jobs vinculados a um pipeline são de origem PIPELINE; os demais, UPLOAD. */
+    private static OrigemAnalise origemPara(AnaliseJob job) {
+        return job.getPipelineCICD() != null ? OrigemAnalise.PIPELINE : OrigemAnalise.UPLOAD;
     }
 
     /** Encerra o job conforme o veredito: bloqueio rejeita, o resto conclui. */

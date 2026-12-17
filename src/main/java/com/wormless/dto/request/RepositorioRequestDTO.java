@@ -16,4 +16,10 @@ public class RepositorioRequestDTO {
     private String url;
 
     private String caminhoArquivo;
+
+    /**
+     * Branch ou ref a analisar, ex.: {@code feature/x} ou
+     * {@code refs/pull/12/head}. Vazia: branch padrão do repositório.
+     */
+    private String referencia;
 }
