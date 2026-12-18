@@ -71,12 +71,15 @@ public class SandboxController {
             @Valid @RequestBody RepositorioRequestDTO request,
             Principal principal) {
 
-        // Rota autenticada: o dono permite consultar o relatório depois
+        // Rota pública (pipelines de CI); se houver login, o dono permite
+        // consultar o relatório depois
+        User proprietario = principal == null ? null : usuarioAutenticado(principal);
+
         AnaliseJobResponseDTO response = sandboxService.iniciarAnaliseDeRepositorio(
                 request.getUrl(),
                 request.getCaminhoArquivo(),
                 request.getReferencia(),
-                usuarioAutenticado(principal)
+                proprietario
         );
 
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
